@@ -4,54 +4,55 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a Klipper 3D printer configuration repository for a custom CoreXY printer with multiple microcontrollers. The printer uses three Arduino Mega 2560 boards:
-- Main MCU: Controls X/Y movement and primary functions
-- Z board: Dedicated controller for Z axis movement
-- Aux board: Manages heaters and temperature control
+Klipper configuration for a custom BLV mgn Cube (CoreXY, 310 x 310 mm bed) with a Bondtech INDX Smart Head and four tools. Mainline Klipper v0.14.0 with Bondtech's `indx_klipper` module.
 
-## Key Configuration
+Microcontrollers:
+- `mcu`: Arduino Mega 2560 - X/Y motion, bed heater and thermistor, LEDs
+- `zboard`: Arduino Mega 2560 - Z motion
+- `indxmcu`: INDX Smart Head - extruder, induction heater, load cell, accelerometer, part cooling
 
-The main configuration file is `config/printer.cfg` which contains:
-- TMC2130 stepper drivers with sensorless homing for X and Y axes
-- Dual Z-axis setup with Z-tilt adjustment
-- Bed mesh leveling configuration
-- Multiple temperature sensors and cooling fans
-- Custom G-code macros for print operations
+There is no aux board and no Cartographer probe any more. Both were removed in December 2026.
 
-## Common Commands
+## Files
 
-Since this is a configuration repository, there are no build, test, or lint commands. Common operations include:
+`config/` mirrors `~/printer_data/config/` on the printer. See the table in [README.md](README.md).
 
-### Klipper Service Management
-```bash
-sudo systemctl restart klipper  # Apply configuration changes
-sudo systemctl status klipper   # Check if Klipper is running
-```
+- `config/printer.cfg`: main file. The `SAVE_CONFIG` block at the end is written by Klipper, do not edit it by hand.
+- `config/indx/indx.cfg`: INDX settings (tool count, dock positions, probe point)
+- `config/indx/indx-tc-macros.cfg`, `indx-cal.cfg`, `homing.cfg`: from Bondtech. Keep them unchanged so they can be updated.
+- `config/indx/blv-*.cfg`: changes for this printer. Put new overrides here.
+- `config/indx_vars.cfg`: runtime state written by Klipper
 
-### Configuration Validation
-```bash
-~/klippy-env/bin/python ~/klipper/scripts/check_config.py config/printer.cfg
-```
+## Things to Know
 
-## Architecture
-
-The configuration is structured around:
-
-1. **MCU Definitions**: Three separate microcontrollers communicate via USB serial
-2. **Motion System**: CoreXY kinematics with sensorless homing on X/Y
-3. **Thermal Management**: Multiple thermistors, heaters, and fans with PID control
-4. **User Macros**: Print start/end sequences, filament management, and Fluidd web interface integration
+- **Include order**: Klipper uses the last value for duplicate sections. `blv-homing.cfg` must come after `homing.cfg`, because it replaces `[homing_override]`.
+- **Docks at the front**: The tool docks are at negative Y. Outside the tool change macros, keep moves behind `clearance_y` (set in `indx.cfg`). Y homes to the back.
+- **Nozzle is the probe**: The load cell probes the bed with the nozzle. Probe with a cold nozzle.
+- **Active tool**: `active_tool` in `indx_vars.cfg` must match the tool on the head. A wrong value can cause a collision at the docks.
+- **Do not change**: `rotation_distance` and `control: watermark` in `[extruder]`, `rref` in `[tmc2240 extruder]`, and the PID values in `[indx]`.
+- **Sensorless homing**: `driver_SGT` in the TMC2130 sections, and the homing current in `blv-homing.cfg`.
+- **Z-tilt**: two independent Z motors.
+- **Not calibrated yet**: pressure advance, input shaper and the XY/Z offsets of T1-T3.
 
 ## Important G-code Macros
 
-- `START_PRINT`: Initializes printer state, homes axes, heats bed/nozzle
-- `END_PRINT`: Safely ends print, parks toolhead, cools down
-- `LOAD_FILAMENT` / `UNLOAD_FILAMENT`: Filament change procedures
-- `PAUSE` / `RESUME` / `CANCEL_PRINT`: Print control macros for Fluidd interface
+- `START BED_TEMP= EXTRUDER_TEMP= TOOL=`: print start
+- `STOP`: print end
+- `T0` ... `T3`, `CHANGE_TOOL`, `PARK_TOOL`, `TOOL_STATUS`: tool handling
+- `LOAD_FILAMENT TOOL= TYPE=` / `UNLOAD_FILAMENT`: filament change
+- `PAUSE` / `RESUME` / `CANCEL_PRINT`: print control for Fluidd
 
-## Configuration Notes
+## Applying Changes
 
-- All MCU serial paths use `/dev/serial/by-id/` for stable USB device identification
-- Sensorless homing sensitivity is configured via `driver_SGT` parameter
-- Z-tilt uses three independent Z motors for automatic bed tramming
-- Bed mesh is configured for a 5x5 probe grid with bicubic interpolation
+There are no build, test or lint commands. Klipper checks the configuration when it starts:
+
+```bash
+sudo systemctl restart klipper  # Apply configuration changes, never during a print
+sudo systemctl status klipper   # Check if Klipper is running
+```
+
+Errors show up in Fluidd and in `~/printer_data/logs/klippy.log`.
+
+## Public Repository
+
+This repository is public. Do not commit passwords, tokens or API keys. Keep the Bluetooth address in `blv-neopixel.conf` and `moonraker-lcd.conf` as the placeholder `XX:XX:XX:XX:XX:XX`.

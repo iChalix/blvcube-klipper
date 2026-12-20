@@ -1,108 +1,141 @@
 # BLV Cube Klipper Configuration
 
-This repository contains the Klipper configuration for a custom BLV Cube CoreXY 3D printer.
+This repository contains the Klipper configuration for a custom BLV mgn Cube CoreXY 3D printer with a Bondtech INDX Smart Head and four tools.
 
-**Current Version: v1.2.0 (2025-11-08)**
+**Current state: 2026-12-20, after the INDX conversion (Unreleased).** The last release before it is v1.2.0, with the Cartographer probe and a single hotend.
 
 ## Documentation
 
-- **[RELEASES.md](RELEASES.md)** - User-friendly release notes with upgrade guides
-- **[CHANGELOG.md](CHANGELOG.md)** - Detailed changelog following semantic versioning
+- **[CHANGELOG.md](CHANGELOG.md)** - Detailed changelog, including the INDX conversion
+- **[RELEASES.md](RELEASES.md)** - Release notes up to v1.2.0 (before INDX)
 - **[CLAUDE.md](CLAUDE.md)** - AI assistant integration guide
 
 ## Hardware Overview
 
-- **Kinematics**: CoreXY
-- **Control Boards**: 4x Microcontrollers
-  - Main MCU: Arduino Mega 2560 - X/Y motion and primary functions
-  - Z Board: Arduino Mega 2560 - Dedicated Z-axis control
-  - Aux Board: Arduino Mega 2560 - Heaters and temperature management
-  - Cartographer: Dedicated probe controller with ADXL345 accelerometer
-- **Stepper Drivers**: TMC2130 with sensorless homing (X/Y axes)
-- **Z-Axis**: Triple independent Z motors with automatic tilt adjustment
-- **Bed Leveling**: 20x20 high-resolution mesh with Cartographer3D probe
+- **Kinematics**: CoreXY, 310 x 310 mm bed
+- **Host**: Raspberry Pi with mainline Klipper v0.14.0, Moonraker and Fluidd
+- **Control Boards**: 3 microcontrollers
+  - Main MCU (`mcu`): Arduino Mega 2560 - X/Y motion, bed heater and thermistor, LEDs
+  - Z board (`zboard`): Arduino Mega 2560 - Z motion
+  - INDX Smart Head (`indxmcu`): extruder, induction heater, load cell, accelerometer, part cooling
+- **Toolhead**: Bondtech INDX with tools T0-T3, docks at the front of the printer
+- **Stepper Drivers**: TMC2130 (X/Y with sensorless homing, Z), TMC2240 (extruder)
+- **Z-Axis**: Two independent Z motors with automatic tilt adjustment
+- **Z Probe**: Load cell in the INDX head, the nozzle itself touches the bed
+- **Accelerometer**: LIS2DW in the INDX head
 
 ## Features
 
-- Sensorless homing on X and Y axes
-- Automatic Z-tilt adjustment for bed tramming
-- High-resolution bed mesh (20x20) with bicubic interpolation
-- Cartographer3D touch and scanning probe
-- Axis twist compensation for improved accuracy across build plate
-- Z backlash compensation for precise layer positioning
-- Skew correction for dimensional accuracy
-- Advanced input shaping (3hump_ei @ 123Hz X, zv @ 61Hz Y)
-- ADXL345 accelerometer for automatic resonance calibration
-- PID-controlled bed and hotend heating
-- Pressure advance calibration
-- Fluidd web interface integration
+- Automatic tool changes between T0 and T3
+- Sensorless homing on X and Y (Y homes to the back, away from the docks)
+- Automatic Z-tilt adjustment
+- Adaptive 5x5 bed mesh before every print, with bicubic interpolation
+- Nozzle light that shows the printer state
+- Skew correction profile "Califlower"
+- Single-object cancel (`EXCLUDE_OBJECT`)
+- Status output to the BLV NeoPixel controller and an LCD through Moonraker
 
-## Installation
+Not calibrated yet with the INDX head: pressure advance (set to 0), input shaper (no frequencies set) and the XY/Z offsets of T1-T3.
 
-1. Install Klipper on your Raspberry Pi following the [official documentation](https://www.klipper3d.org/Installation.html)
-2. Clone this repository to your home directory:
+## Configuration Files
+
+Everything in `config/` belongs in `~/printer_data/config/` on the printer.
+
+| File | Purpose |
+|---|---|
+| `printer.cfg` | Main file: boards, axes, heaters, probe, print macros, saved calibration values |
+| `indx/indx.cfg` | INDX settings: number of tools, dock positions, probe point, seat check |
+| `indx/indx-tc-macros.cfg` | Tool change macros from Bondtech |
+| `indx/indx-cal.cfg` | Calibration and filament macros from Bondtech |
+| `indx/homing.cfg` | Homing macros from Bondtech |
+| `indx/blv-homing.cfg` | Sensorless homing for this printer, replaces parts of `homing.cfg` |
+| `indx/blv-vorschubmotor.cfg` | Switches the extruder motor off after a short idle time |
+| `indx/blv-led.cfg` | Nozzle light |
+| `indx_vars.cfg` | Saved variables, written by Klipper (active tool, tool change count, filament) |
+| `moonraker.conf` | Moonraker and update manager |
+| `blv-neopixel.conf` | [blv-neopixel-moonraker](https://github.com/iChalix/blv-neopixel-moonraker) |
+| `moonraker-lcd.conf`, `moonraker-lcd-netz.conf` | [moonraker-lcd-status](https://github.com/iChalix/moonraker-lcd-status), over Bluetooth and over the network |
+
+The order of the `[include indx/...]` lines in `printer.cfg` matters: `blv-homing.cfg` has to come after `homing.cfg`.
+
+## Restoring the Configuration
+
+1. Install Klipper, Moonraker and Fluidd.
+2. Install the INDX module for Klipper. The INDX head also needs the matching firmware, see [BondtechAB/indx_klipper](https://github.com/BondtechAB/indx_klipper):
    ```bash
-   git clone https://github.com/yourusername/blvcube-klipper.git ~/printer_config
+   git clone https://github.com/BondtechAB/indx_klipper.git ~/indx_klipper
+   ~/indx_klipper/install.sh
    ```
-3. Update the MCU serial paths in `config/printer.cfg` to match your system:
+3. Clone this repository and copy the configuration. **This overwrites the existing files:**
+   ```bash
+   git clone https://github.com/iChalix/blvcube-klipper.git ~/blvcube-klipper
+   cp -r ~/blvcube-klipper/config/. ~/printer_data/config/
+   ```
+4. Compare the MCU serial paths in `printer.cfg` with the connected boards:
    ```bash
    ls /dev/serial/by-id/
    ```
-4. Restart Klipper to apply the configuration:
+5. Replace the placeholder `XX:XX:XX:XX:XX:XX` in `blv-neopixel.conf` and `moonraker-lcd.conf` with the Bluetooth address of the display.
+6. Check `active_tool` in `indx_vars.cfg` **before the first move**. It must match the tool on the head (`0` to `3`, or `-1` for an empty head).
+7. Restart Klipper:
    ```bash
    sudo systemctl restart klipper
    ```
 
-## Calibration
-
-Before first use, calibrate the following:
-
-1. **Z-Offset**: Run `PROBE_CALIBRATE` to set the correct nozzle-to-bed distance
-2. **PID Tuning**: 
-   - Hotend: `PID_CALIBRATE HEATER=extruder TARGET=240`
-   - Bed: `PID_CALIBRATE HEATER=heater_bed TARGET=60`
-3. **Bed Mesh**: Run `BED_MESH_CALIBRATE` to create a bed mesh profile
-4. **Z-Tilt**: Run `Z_TILT_ADJUST` to level the bed using three Z motors
-5. **Pressure Advance**: Follow Klipper's pressure advance tuning guide
-
 ## Usage
 
-### Basic Print Workflow
+### Slicer
 
-1. Heat the bed and nozzle to target temperatures
-2. Home all axes: `G28`
-3. Run Z-tilt adjustment: `Z_TILT_ADJUST`
-4. Load bed mesh: `BED_MESH_PROFILE LOAD=default`
-5. Start your print with the slicer's start G-code calling `START_PRINT`
+Start G-code, with the temperatures and the first tool filled in by the slicer:
+
+```
+START BED_TEMP=80 EXTRUDER_TEMP=240 TOOL=0
+```
+
+`START` heats the bed, homes, levels the bed, measures the mesh with a cold nozzle, picks up the tool, heats it and draws a prime line. End G-code: `STOP`.
 
 ### Useful Commands
 
-- `START_PRINT BED_TEMP=60 EXTRUDER_TEMP=210` - Begin print sequence
-- `END_PRINT` - End print and park toolhead
-- `LOAD_FILAMENT` - Load filament with guided extrusion
-- `UNLOAD_FILAMENT` - Unload filament with retraction
-- `PAUSE` / `RESUME` - Pause and resume printing
-- `CANCEL_PRINT` - Cancel current print and cool down
+- `T0` ... `T3` or `CHANGE_TOOL TOOL=1 TEMP=240` - Change the tool
+- `PARK_TOOL` - Put the current tool back into its dock
+- `TOOL_STATUS` - Show the tool state
+- `LOAD_FILAMENT TOOL=0 TYPE=PETG` - Pick up the tool, heat it and load filament
+- `UNLOAD_FILAMENT TEMP=240` - Unload filament from the current tool
+- `PAUSE` / `RESUME` / `CANCEL_PRINT` - Print control, `PAUSE_TPU` pauses without retraction
+- `DUESENLICHT_AN` / `DUESENLICHT_AUS` / `DUESENLICHT_AUTO` - Nozzle light on, off, automatic
+- `LEDS_AN` / `LEDS_AUS` - Printer LEDs on, off
 
-## Configuration Files
+## Calibration
 
-- `config/printer.cfg` - Main Klipper configuration file containing all printer settings
+The header of `config/indx/indx-cal.cfg` describes the INDX workflows in detail.
+
+1. **Load cell** (before the first Z homing): `CALIBRATE_LOAD_CELL`, then `CALIBRATE_LOAD_CELL_APPLY GRAMS=1600`
+2. **Dock positions**: `CALIBRATE_DOCK_X TOOL=0` and `CAL_SET_DOCK_Y`, then enter the values in `indx/indx.cfg`
+3. **XY tool offsets**: `CAL_ONE_SET_CAMERA_REF`, `CAL_TWO_PREP_TOOL_CAL TOOL=1`, `CAL_THREE_SAVE_XY_OFFSET`
+4. **Z tool offsets**: `CAL_Z`
+5. **Nozzle heater and part cooling fan**: `INDX_CALIBRATE` and `INDX_FAN_CALIBRATE`
+6. **Bed PID**: `PID_CALIBRATE HEATER=heater_bed TARGET=60`
+7. **Z offset**: `z_offset` in `[load_cell_probe]`, fine-tuned with test prints
 
 ## Troubleshooting
 
 ### Sensorless Homing Issues
-- Adjust `driver_SGT` values in TMC2130 sections (0-63, lower = more sensitive)
-- Ensure proper motor wiring and belt tension
+- Homing uses a reduced motor current, see `variable_home_current` in `indx/blv-homing.cfg`
+- Adjust `driver_SGT` in the TMC2130 sections (-64 to 63, lower = more sensitive)
+- Check motor wiring and belt tension
+
+### Tool Changes
+- Run `TOOL_STATUS` and compare the result with the tool that is really on the head
+- Check the dock positions in `indx/indx.cfg`
 
 ### Z-Tilt Problems
-- Verify all three Z motors are connected to the correct pins
-- Check that Z endstop is functioning properly
-- Ensure bed mounting allows for slight movement
+- Check that both Z motors are connected to the Z board
+- Check that the nozzle is clean, because it probes the bed
 
 ### Temperature Fluctuations
-- Re-run PID calibration for the affected heater
-- Check thermistor connections and wiring
+- Bed: run the PID calibration again and check the thermistor
+- Nozzle: run `INDX_CALIBRATE` again. Leave `control: watermark` in `[extruder]` unchanged
 
 ## License
 
-This configuration is provided as-is for the BLV Cube community.
+This configuration is provided as-is for the BLV Cube community. The INDX macros `indx.cfg`, `indx-tc-macros.cfg`, `indx-cal.cfg` and `homing.cfg` are based on Bondtech's INDX configuration.

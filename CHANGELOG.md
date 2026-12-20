@@ -18,6 +18,7 @@ Backup of the configuration running on the printer, now with the Bondtech INDX S
 - `START` and `STOP` print macros
 
 ### Changed
+- README and CLAUDE.md describe the printer with the INDX head
 - Bed heater, bed thermistor and LEDs moved from the aux board to the main board
 - Y homes to the back because the tool docks are at the front
 - Bed mesh reduced to 5x5 points, since the nozzle probes each point
