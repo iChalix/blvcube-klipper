@@ -5,6 +5,27 @@ All notable changes to the BLV Cube Klipper configuration will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-20
+
+Backup of the configuration running on the printer, now with the Bondtech INDX Smart Head.
+
+### Added
+- **Bondtech INDX**: `[mcu indxmcu]`, `[indx]`, TMC2240 extruder driver, load cell probe (the nozzle probes the bed), LIS2DW accelerometer, nozzle light
+- `config/indx/`: INDX tool change, calibration and homing macros (based on [BondtechAB/indx_klipper](https://github.com/BondtechAB/indx_klipper), GPL-3.0) plus the BLV-specific files `blv-homing.cfg`, `blv-vorschubmotor.cfg` and `blv-led.cfg`
+- `config/indx_vars.cfg`: saved variables. `active_tool` is the tool on the head at backup time, so check it before restoring
+- `config/moonraker.conf`, `config/blv-neopixel.conf`, `config/moonraker-lcd.conf`, `config/moonraker-lcd-netz.conf`
+  - The Bluetooth address in `blv-neopixel.conf` and `moonraker-lcd.conf` is a placeholder (`XX:XX:XX:XX:XX:XX`)
+- `START` and `STOP` print macros
+
+### Changed
+- Bed heater, bed thermistor and LEDs moved from the aux board to the main board
+- Y homes to the back because the tool docks are at the front
+- Bed mesh reduced to 5x5 points, since the nozzle probes each point
+
+### Removed
+- Aux board (third Arduino Mega) and Cartographer probe, including axis twist compensation
+- `START_PRINT` and `END_PRINT`, replaced by `START` and `STOP`
+
 ## [1.2.0] - 2025-11-08
 
 ### Added
