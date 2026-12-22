@@ -92,7 +92,7 @@ Start G-code, with the temperatures and the first tool filled in by the slicer:
 START BED_TEMP=80 EXTRUDER_TEMP=240 TOOL=0
 ```
 
-`START` heats the bed, homes, levels the bed, measures the mesh with a cold nozzle, picks up the tool, heats it and draws a prime line. End G-code: `STOP`.
+`START` heats the bed, wipes the nozzle and homes, levels the bed, measures the mesh with a cold nozzle, picks up the tool, heats it and draws a prime line. End G-code: `STOP`.
 
 ### Useful Commands
 
@@ -130,7 +130,7 @@ The header of `config/indx/indx-cal.cfg` describes the INDX workflows in detail.
 
 ### Z-Tilt Problems
 - Check that both Z motors are connected to the Z board
-- Check that the nozzle is clean, because it probes the bed
+- Check that the nozzle is clean, because it probes the bed. It is wiped at 180 °C before every Z homing; without a wiper behind dock 1, set `variable_runden: 0` in `[gcode_macro _DUESE_WISCHEN]`
 
 ### Temperature Fluctuations
 - Bed: run the PID calibration again and check the thermistor

@@ -5,6 +5,17 @@ All notable changes to the BLV Cube Klipper configuration will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-22
+
+### Added
+- **Nozzle wiper**: before every Z homing, T0 heats to 180 °C, makes three small rounds over a silicone pad behind dock 1, cools below 60 °C with the part fan and then probes (`_BLV_VOR_ANTASTEN` in `blv-homing.cfg`, `_DUESE_WISCHEN` in `printer.cfg`). The second Z homing in `START` skips the wipe. Set `variable_runden: 0` if there is no wiper
+- Nozzle light turns on when a print file heats the bed with `M190`
+- Offsets for T1 in `indx_vars.cfg`
+
+### Changed
+- `G28 Z` homes X and Y first if they are not homed, instead of stopping with an error
+- Pressure advance 0.06 (PETG, T0) and input shaper (X 44.6 Hz, Y 36.0 Hz, both `mzv`), measured with the INDX head
+
 ## [Unreleased] - 2026-12-20
 
 Backup of the configuration running on the printer, now with the Bondtech INDX Smart Head.
