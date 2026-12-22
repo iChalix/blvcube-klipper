@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-12-22
 
 ### Added
-- **Nozzle wiper**: before every Z homing, T0 heats to 180 °C, makes three small rounds over a silicone pad behind dock 1, cools below 60 °C with the part fan and then probes (`_BLV_VOR_ANTASTEN` in `blv-homing.cfg`, `_DUESE_WISCHEN` in `printer.cfg`). The second Z homing in `START` skips the wipe. Set `variable_runden: 0` if there is no wiper
+- **Nozzle wiper**: before Z homing, a used T0 nozzle heats to 180 °C, makes three small rounds over a silicone pad behind dock 1, cools below 60 °C with the part fan and then probes (`_BLV_VOR_ANTASTEN` in `blv-homing.cfg`, `_DUESE_WISCHEN` in `printer.cfg`). Set `variable_runden: 0` if there is no wiper
+- **Used-nozzle detection**: T0 is only wiped if it was used since the last wipe, i.e. it was above 190 °C, or the extruder moved while the nozzle was above 150 °C. Cold extruder moves are the tool latch and do not count. After a Klipper restart T0 always counts as used. A clean but warm nozzle only cools below 60 °C (`_DUESE_ZUSTAND` and `_DUESE_BEOBACHTEN` in `blv-homing.cfg`)
 - Nozzle light turns on when a print file heats the bed with `M190`
 - Offsets for T1 in `indx_vars.cfg`
 

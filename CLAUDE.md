@@ -25,7 +25,7 @@ There is no aux board and no Cartographer probe any more. Both were removed in D
 
 ## Things to Know
 
-- **Include order**: Klipper uses the last value for duplicate sections. `blv-homing.cfg` must come after `homing.cfg`, because it replaces `[homing_override]` and `_INDX_HOME_Z_PROBE` (adds the nozzle wipe before every Z homing).
+- **Include order**: Klipper uses the last value for duplicate sections. `blv-homing.cfg` must come after `homing.cfg`, because it replaces `[homing_override]` and `_INDX_HOME_Z_PROBE` (wipes a used T0 nozzle before Z homing).
 - **Docks at the front**: The tool docks are at negative Y. Outside the tool change macros, keep moves behind `clearance_y` (set in `indx.cfg`). Y homes to the back.
 - **Nozzle is the probe**: The load cell probes the bed with the nozzle. Probe with a cold nozzle.
 - **Active tool**: `active_tool` in `indx_vars.cfg` must match the tool on the head. A wrong value can cause a collision at the docks.

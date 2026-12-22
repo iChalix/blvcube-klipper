@@ -130,7 +130,7 @@ The header of `config/indx/indx-cal.cfg` describes the INDX workflows in detail.
 
 ### Z-Tilt Problems
 - Check that both Z motors are connected to the Z board
-- Check that the nozzle is clean, because it probes the bed. It is wiped at 180 °C before every Z homing; without a wiper behind dock 1, set `variable_runden: 0` in `[gcode_macro _DUESE_WISCHEN]`
+- Check that the nozzle is clean, because it probes the bed. T0 is wiped at 180 °C before Z homing if it was used since the last wipe; without a wiper behind dock 1, set `variable_runden: 0` in `[gcode_macro _DUESE_WISCHEN]`
 
 ### Temperature Fluctuations
 - Bed: run the PID calibration again and check the thermistor
