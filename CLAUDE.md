@@ -32,7 +32,7 @@ There is no aux board and no Cartographer probe any more. Both were removed in D
 - **Do not change**: `rotation_distance` and `control: watermark` in `[extruder]`, `rref` in `[tmc2240 extruder]`, and the PID values in `[indx]`.
 - **Sensorless homing**: `driver_SGT` in the TMC2130 sections, and the homing current in `blv-homing.cfg`.
 - **Z-tilt**: two independent Z motors.
-- **Not calibrated yet**: pressure advance, input shaper and the XY/Z offsets of T1-T3.
+- **Not calibrated yet**: the XY/Z offsets of T3. Pressure advance (0.06) was measured with PETG only.
 
 ## Important G-code Macros
 

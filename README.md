@@ -35,7 +35,7 @@ This repository contains the Klipper configuration for a custom BLV mgn Cube Cor
 - Single-object cancel (`EXCLUDE_OBJECT`)
 - Status output to the BLV NeoPixel controller and an LCD through Moonraker
 
-Not calibrated yet with the INDX head: pressure advance (set to 0), input shaper (no frequencies set) and the XY/Z offsets of T1-T3.
+Not calibrated yet with the INDX head: the XY/Z offsets of T3. Pressure advance (0.06) was measured with PETG only.
 
 ## Configuration Files
 
