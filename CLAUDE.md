@@ -25,21 +25,24 @@ There is no aux board and no Cartographer probe any more. Both were removed in D
 
 ## Things to Know
 
-- **Include order**: Klipper uses the last value for duplicate sections. `blv-homing.cfg` must come after `homing.cfg`, because it replaces `[homing_override]` and `_INDX_HOME_Z_PROBE` (wipes a used T0 nozzle before Z homing).
+- **Include order**: Klipper uses the last value for duplicate sections. `blv-homing.cfg` must come after `homing.cfg`, because it replaces `[homing_override]` and `_INDX_HOME_Z_PROBE` (wipes a used T0 nozzle before Z homing). `blv-wechsel.cfg` and `blv-filament.cfg` follow after it, in this order.
 - **Docks at the front**: The tool docks are at negative Y. Outside the tool change macros, keep moves behind `clearance_y` (set in `indx.cfg`). Y homes to the back.
 - **Nozzle is the probe**: The load cell probes the bed with the nozzle. Probe with a cold nozzle.
 - **Active tool**: `active_tool` in `indx_vars.cfg` must match the tool on the head. A wrong value can cause a collision at the docks.
 - **Do not change**: `rotation_distance` and `control: watermark` in `[extruder]`, `rref` in `[tmc2240 extruder]`, and the PID values in `[indx]`.
 - **Sensorless homing**: `driver_SGT` in the TMC2130 sections, and the homing current in `blv-homing.cfg`.
 - **Z-tilt**: two independent Z motors.
-- **Not calibrated yet**: the XY/Z offsets of T3. Pressure advance (0.06) was measured with PETG only.
+- **Retracted filament**: `t<n>_zurueck` in `indx_vars.cfg` stores how far a parked tool's filament is retracted. Do not wipe over a pad after the 8 mm park retraction.
+- **Pressure advance** (0.06) was measured with PETG only.
 
 ## Important G-code Macros
 
 - `START BED_TEMP= EXTRUDER_TEMP= TOOL=`: print start
 - `STOP`: print end
 - `T0` ... `T3`, `CHANGE_TOOL`, `PARK_TOOL`, `TOOL_STATUS`: tool handling
-- `LOAD_FILAMENT TOOL= TYPE=` / `UNLOAD_FILAMENT`: filament change
+- `WECHSEL TOOL= TEMP= RUECKZUG=`: tool change with purge and wipe, called by the slicer
+- `FILAMENT_ENTLADEN TOOL=` / `FILAMENT_LADEN TOOL= TYPE=`: filament change by hand, `TEMP=` optional
+- `LOAD_FILAMENT TOOL= TYPE=` / `UNLOAD_FILAMENT`: filament change from Bondtech
 - `PAUSE` / `RESUME` / `CANCEL_PRINT`: print control for Fluidd
 
 ## Applying Changes

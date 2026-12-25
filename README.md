@@ -2,7 +2,7 @@
 
 This repository contains the Klipper configuration for a custom BLV mgn Cube CoreXY 3D printer with a Bondtech INDX Smart Head and four tools.
 
-**Current state: 2026-12-20, after the INDX conversion (Unreleased).** The last release before it is v1.2.0, with the Cartographer probe and a single hotend.
+**Current state: 2026-12-25, after the INDX conversion (Unreleased).** The last release before it is v1.2.0, with the Cartographer probe and a single hotend.
 
 ## Documentation
 
@@ -35,7 +35,7 @@ This repository contains the Klipper configuration for a custom BLV mgn Cube Cor
 - Single-object cancel (`EXCLUDE_OBJECT`)
 - Status output to the BLV NeoPixel controller and an LCD through Moonraker
 
-Not calibrated yet with the INDX head: the XY/Z offsets of T3. Pressure advance (0.06) was measured with PETG only.
+The offsets of T1 to T3 are measured against T0. Pressure advance (0.06) was measured with PETG only.
 
 ## Configuration Files
 
@@ -49,6 +49,8 @@ Everything in `config/` belongs in `~/printer_data/config/` on the printer.
 | `indx/indx-cal.cfg` | Calibration and filament macros from Bondtech |
 | `indx/homing.cfg` | Homing macros from Bondtech |
 | `indx/blv-homing.cfg` | Sensorless homing for this printer, replaces parts of `homing.cfg` |
+| `indx/blv-wechsel.cfg` | Tool change for the slicer: heat, purge and wipe at the silicone pad |
+| `indx/blv-filament.cfg` | Unload and load filament by hand |
 | `indx/blv-vorschubmotor.cfg` | Switches the extruder motor off after a short idle time |
 | `indx/blv-led.cfg` | Nozzle light |
 | `indx_vars.cfg` | Saved variables, written by Klipper (active tool, tool change count, filament) |
@@ -56,7 +58,7 @@ Everything in `config/` belongs in `~/printer_data/config/` on the printer.
 | `blv-neopixel.conf` | [blv-neopixel-moonraker](https://github.com/iChalix/blv-neopixel-moonraker) |
 | `moonraker-lcd.conf`, `moonraker-lcd-netz.conf` | [moonraker-lcd-status](https://github.com/iChalix/moonraker-lcd-status), over Bluetooth and over the network |
 
-The order of the `[include indx/...]` lines in `printer.cfg` matters: `blv-homing.cfg` has to come after `homing.cfg`.
+The order of the `[include indx/...]` lines in `printer.cfg` matters: `blv-homing.cfg` has to come after `homing.cfg`, then `blv-wechsel.cfg`, then `blv-filament.cfg`.
 
 ## Restoring the Configuration
 
@@ -94,11 +96,21 @@ START BED_TEMP=80 EXTRUDER_TEMP=240 TOOL=0
 
 `START` heats the bed, wipes the nozzle and homes, levels the bed, measures the mesh with a cold nozzle, picks up the tool, heats it and draws a prime line. End G-code: `STOP`.
 
+Tool changes in a multi-tool print use one line per change:
+
+```
+WECHSEL TOOL=2 TEMP=215 RUECKZUG=0.8
+```
+
+`RUECKZUG` is the slicer's own tool change retraction (1.6 mm for PETG, 0.8 mm for PLA). The macro retracts another 8 mm by itself. Afterwards the filament is still retracted by `RUECKZUG`, so the slicer has to know that (`e_retracted` in PrusaSlicer). Turn off the slicer's automatic temperature commands.
+
 ### Useful Commands
 
 - `T0` ... `T3` or `CHANGE_TOOL TOOL=1 TEMP=240` - Change the tool
 - `PARK_TOOL` - Put the current tool back into its dock
 - `TOOL_STATUS` - Show the tool state
+- `FILAMENT_ENTLADEN TOOL=0` - Heat the tool and park it hot, then pull the filament out by hand
+- `FILAMENT_LADEN TOOL=0 TYPE=PETG` - Pick up the tool, load filament, then switch the heater off
 - `LOAD_FILAMENT TOOL=0 TYPE=PETG` - Pick up the tool, heat it and load filament
 - `UNLOAD_FILAMENT TEMP=240` - Unload filament from the current tool
 - `PAUSE` / `RESUME` / `CANCEL_PRINT` - Print control, `PAUSE_TPU` pauses without retraction

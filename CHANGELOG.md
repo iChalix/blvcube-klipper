@@ -5,6 +5,19 @@ All notable changes to the BLV Cube Klipper configuration will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-25
+
+### Added
+- **Tool change macro for the slicer**: `WECHSEL TOOL= TEMP= RUECKZUG=` in `indx/blv-wechsel.cfg`, modelled on Prusa's INDX profile. It retracts 8 mm, parks, picks up the new tool cold, heats it at the silicone pad of its dock, pushes the filament forward, retracts by `RUECKZUG` and wipes the nozzle in circles
+- **Filament change by hand**: `FILAMENT_ENTLADEN` and `FILAMENT_LADEN` in `indx/blv-filament.cfg`. The bed moves down 5 cm and the head to the middle. Both are blocked during a print
+- `t0_zurueck` ... `t3_zurueck` in `indx_vars.cfg`: how far the filament of each tool is still retracted. `START` pushes it forward again
+- Offsets for T3 in `indx_vars.cfg`
+
+### Changed
+- The nozzle is wiped in circles instead of small rounds: five there and five back before Z homing, three and three at a tool change. Before Z homing the filament is retracted 2 mm first
+- Purge in front of the pad at a tool change reduced from 1.2 mm to 0.3 mm of filament (`variable_extra`). Not tested in a print yet
+- Y offset of T1 corrected from 0.30 mm to 0.05 mm
+
 ## [Unreleased] - 2026-12-22
 
 ### Added
