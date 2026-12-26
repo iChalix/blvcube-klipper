@@ -5,6 +5,13 @@ All notable changes to the BLV Cube Klipper configuration will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-26
+
+### Changed
+- `FILAMENT_ENTLADEN` pushes the filament forward to the nozzle, feeds 2 mm and then retracts 8 mm quickly before it parks the tool (`variable_vorschub`, `variable_v_vorschub`). Not tested with filament yet
+- The purge of 0.3 mm at a tool change has now run through a complete four-tool print
+- Filament values of T0 to T2 in `indx_vars.cfg` are now those of PLA. The other values in this file (`active_tool`, `t0_zurueck` ... `t3_zurueck`, `toolchange_count`) are a snapshot taken during a print: check them before restoring the file
+
 ## [Unreleased] - 2026-12-25
 
 ### Added
@@ -15,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The nozzle is wiped in circles instead of small rounds: five there and five back before Z homing, three and three at a tool change. Before Z homing the filament is retracted 2 mm first
-- Purge in front of the pad at a tool change reduced from 1.2 mm to 0.3 mm of filament (`variable_extra`). Not tested in a print yet
+- Purge in front of the pad at a tool change reduced from 1.2 mm to 0.3 mm of filament (`variable_extra`)
 - Y offset of T1 corrected from 0.30 mm to 0.05 mm
 
 ## [Unreleased] - 2026-12-22
